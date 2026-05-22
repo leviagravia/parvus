@@ -22,8 +22,16 @@ jobs:
 
       - name: Unpack handoff zip if present
         run: |
+          mkdir -p parvus-src
           unzip -o "*.zip" -d parvus-src
-          find parvus-src -maxdepth 3 -type f | head -100
+
+          find parvus-src -name "*.zip" -print | while read z; do
+            d="${z%.zip}"
+            mkdir -p "$d"
+            unzip -o "$z" -d "$d"
+          done
+
+          find parvus-src -maxdepth 6 -type f | head -200
 
       - name: Run available build scripts
         run: |
