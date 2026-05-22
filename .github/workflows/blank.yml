@@ -1,0 +1,47 @@
+name: Build Parvus DEB
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt update
+          sudo apt install -y build-essential pkg-config intltool libgtk2.0-dev libglib2.0-dev libxml-parser-perl dpkg-dev fakeroot unzip
+
+      - name: Show repository files
+        run: |
+          ls -la
+
+      - name: Unpack handoff zip if present
+        run: |
+          unzip -o "*.zip" -d parvus-src
+          find parvus-src -maxdepth 3 -type f | head -100
+
+      - name: Run available build scripts
+        run: |
+          cd parvus-src
+          find . -type f -name "*.sh" -print
+          chmod +x ./tools/*.sh || true
+          ./tools/build_parvus_deb.sh
+
+      - name: Collect deb artifacts
+        if: always()
+        run: |
+          find . -name "*.deb" -print
+          mkdir -p artifacts
+          find . -name "*.deb" -exec cp {} artifacts/ \;
+
+      - name: Upload deb artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: parvus-deb-artifacts
+          path: artifacts/
