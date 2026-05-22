@@ -27,9 +27,13 @@ jobs:
 
       - name: Run available build scripts
         run: |
-          cd parvus-src
-          find . -type f -name "*.sh" -print
-          chmod +x ./tools/*.sh || true
+          find parvus-src -type f -name "build_parvus_deb.sh" -print
+          BUILD_SCRIPT="$(find parvus-src -type f -name build_parvus_deb.sh | head -1)"
+          echo "BUILD_SCRIPT=$BUILD_SCRIPT"
+          chmod +x "$BUILD_SCRIPT"
+          cd "$(dirname "$BUILD_SCRIPT")/.."
+          pwd
+          ls -la
           ./tools/build_parvus_deb.sh
 
       - name: Collect deb artifacts
